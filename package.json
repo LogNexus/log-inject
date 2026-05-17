@@ -5,10 +5,10 @@
   "main": "dist/log-inject.js",
   "scripts": {
     "build": "tsc --noEmit && npm run bundle && npm run bundle:min",
-    "bundle": "esbuild index.ts --bundle --platform=browser --target=es2015 --outfile=dist/log-inject.js --sourcemap=external",
-    "bundle:min": "esbuild index.ts --bundle --platform=browser --target=es2015 --outfile=dist/log-inject.min.js --minify",
+    "bundle": "esbuild src/index.ts --bundle --platform=browser --target=es2015 --outfile=dist/log-inject.js --sourcemap=external",
+    "bundle:min": "esbuild src/index.ts --bundle --platform=browser --target=es2015 --outfile=dist/log-inject.min.js --minify",
     "typecheck": "tsc --noEmit",
-    "dev": "esbuild index.ts --bundle --platform=browser --target=es2015 --outfile=dist/log-inject.js --watch"
+    "dev": "esbuild src/index.ts --bundle --platform=browser --target=es2015 --outfile=dist/log-inject.js --watch"
   },
   "keywords": [
     "console",
