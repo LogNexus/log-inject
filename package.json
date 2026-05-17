@@ -1,0 +1,34 @@
+{
+  "name": "log-inject",
+  "version": "0.0.0",
+  "description": "Drop-in console interceptor — forwards all console.* calls to your backend while preserving native browser behaviour.",
+  "main": "dist/log-inject.js",
+  "scripts": {
+    "build": "tsc --noEmit && npm run bundle && npm run bundle:min",
+    "bundle": "esbuild src/index.ts --bundle --platform=browser --target=es2015 --outfile=dist/log-inject.js --sourcemap=external",
+    "bundle:min": "esbuild src/index.ts --bundle --platform=browser --target=es2015 --outfile=dist/log-inject.min.js --minify",
+    "typecheck": "tsc --noEmit",
+    "dev": "esbuild src/index.ts --bundle --platform=browser --target=es2015 --outfile=dist/log-inject.js --watch"
+  },
+  "keywords": [
+    "console",
+    "polyfill",
+    "logging",
+    "monitoring",
+    "typescript",
+    "log",
+    "intercept",
+    "browser",
+    "frontend",
+    "inject",
+    "injector",
+    "interceptor",
+    "injection"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.0.0"
+  }
+}
