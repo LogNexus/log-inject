@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>console-polyfill — demo</title>
+
+  <!--
+    ═══════════════════════════════════════════════════════════════════════
+     INJECTION METHOD 1 — data-attribute auto-install (zero JS required)
+     Just drop this <script> tag in your <head> before any other scripts.
+    ═══════════════════════════════════════════════════════════════════════
+  -->
+  <script
+    src="./dist/console-polyfill.js"
+    data-endpoint="/api/console-logs"
+    data-methods="log,info,warn,error,debug,trace,assert,group,groupCollapsed,groupEnd,count,countReset,time,timeEnd,timeLog,table,dir,dirxml,clear,profile,profileEnd,timeStamp"
+    data-storage="localStorage"
+    data-flush-interval="3000"
+    data-max-queue="100"
+    data-max-arg-length="4000"
+  ></script>
+
+  <!--
+    ═══════════════════════════════════════════════════════════════════════
+     INJECTION METHOD 2 — programmatic install (more control)
+     Use this if you need headers, callbacks, or dynamic config.
+    ═══════════════════════════════════════════════════════════════════════
+
+  <script src="./dist/console-polyfill.js"></script>
+  <script>
+    ConsolePatch.install({
+      endpoint: '/api/console-logs',
+      headers: { 'Authorization': 'Bearer ' + MY_TOKEN },
+      methods: ['log', 'warn', 'error'],
+      storageType: 'cookie',
+      cookieOptions: { maxAgeDays: 30, sameSite: 'Strict', secure: true },
+      flushInterval: 5000,
+      maxQueueSize: 200,
+      passthrough: true,
+      onFlush: function(entries) {
+        console.info('[polyfill] flushed ' + entries.length + ' entries');
+      },
+      onFlushError: function(err) {
+        console.error('[polyfill] flush failed:', err.message);
+      }
+    });
+  </script>
+  -->
+
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --muted: #8b949e;
+      --green: #3fb950;
+      --blue: #58a6ff;
+      --yellow: #d29922;
+      --red: #f85149;
+      --purple: #bc8cff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Courier New', Courier, monospace;
+      background: var(--bg);
+      color: var(--text);
+      padding: 2rem;
+      min-height: 100vh;
+    }
+    h1 { color: var(--blue); margin-bottom: 0.25rem; font-size: 1.4rem; }
+    p.sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 2rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+    button {
+      padding: 0.6rem 1rem;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: border-color 0.15s, background 0.15s;
+      text-align: left;
+    }
+    button:hover { border-color: var(--blue); background: #1c2330; }
+    button.warn:hover  { border-color: var(--yellow); }
+    button.error:hover { border-color: var(--red); }
+    button.ok:hover    { border-color: var(--green); }
+
+    .log-pane {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem;
+      height: 340px;
+      overflow-y: auto;
+      font-size: 0.8rem;
+      line-height: 1.7;
+    }
+    .log-pane .entry { display: flex; gap: 0.5rem; border-bottom: 1px solid #21262d; padding: 2px 0; }
+    .log-pane .entry:last-child { border-bottom: none; }
+    .tag { font-weight: bold; min-width: 80px; }
+    .tag.log   { color: var(--text); }
+    .tag.info  { color: var(--blue); }
+    .tag.debug { color: var(--purple); }
+    .tag.warn  { color: var(--yellow); }
+    .tag.error { color: var(--red); }
+    .time { color: var(--muted); }
+    .msg  { white-space: pre-wrap; word-break: break-all; }
+
+    .status {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 1rem;
+    }
+    .status span { color: var(--green); }
+  </style>
+</head>
+<body>
+
+<h1>🛰 console-polyfill demo</h1>
+<p class="sub">All console calls below are intercepted, shown here, and sent to <code>/api/console-logs</code>.</p>
+
+<div class="grid">
+  <button onclick="console.log('Hello from log!', { foo: 42 })">console.log()</button>
+  <button onclick="console.info('Info message', [1,2,3])">console.info()</button>
+  <button onclick="console.debug('Debug detail', performance.now())">console.debug()</button>
+  <button class="warn" onclick="console.warn('Deprecated API used')">console.warn()</button>
+  <button class="error" onclick="console.error('Uncaught error', new Error('boom'))">console.error()</button>
+  <button onclick="console.trace('Stack trace here')">console.trace()</button>
+  <button onclick="console.assert(false, 'Assertion failed!')">console.assert(false)</button>
+  <button class="ok" onclick="console.assert(true, 'Should not appear')">console.assert(true)</button>
+  <button onclick="console.count('myCounter')">console.count()</button>
+  <button onclick="console.countReset('myCounter')">console.countReset()</button>
+  <button onclick="console.time('myTimer')">console.time()</button>
+  <button onclick="console.timeLog('myTimer')">console.timeLog()</button>
+  <button onclick="console.timeEnd('myTimer')">console.timeEnd()</button>
+  <button onclick="console.group('Group A'); console.log('inside'); console.groupEnd()">console.group()</button>
+  <button onclick="console.table([{a:1,b:2},{a:3,b:4}])">console.table()</button>
+  <button onclick="console.dir(document.body)">console.dir()</button>
+  <button onclick="console.log(circularRef())">Circular ref</button>
+  <button onclick="console.log('x'.repeat(5000))">Long string</button>
+  <button onclick="flushNow()">⚡ Force flush</button>
+  <button onclick="clearPane()">🗑 Clear pane</button>
+</div>
+
+<div class="log-pane" id="pane"></div>
+<div class="status">Session: <span id="sid">—</span> &nbsp;|&nbsp; Queue: <span id="qlen">0</span></div>
+
+<script>
+  // Mirror captured logs into the on-page pane
+  var pane = document.getElementById('pane');
+  var sidEl = document.getElementById('sid');
+  var qlenEl = document.getElementById('qlen');
+
+  // We patch console BEFORE this script runs (via <head> injection above).
+  // Here we just hook the onFlush callback to render entries in the UI.
+  // Because auto-install already ran, we call the global flush callback setter.
+  // In the real programmatic API you'd pass onFlush to install().
+
+  function renderEntry(entry) {
+    var row = document.createElement('div');
+    row.className = 'entry';
+    var t = new Date(entry.timestampMs).toLocaleTimeString();
+    row.innerHTML =
+      '<span class="time">' + t + '</span>' +
+      '<span class="tag ' + entry.level + '">[' + entry.method + ']</span>' +
+      '<span class="msg">' + escHtml(entry.args.join(' ')) + '</span>';
+    pane.appendChild(row);
+    pane.scrollTop = pane.scrollHeight;
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function circularRef() {
+    var o = {};
+    o.self = o;
+    return o;
+  }
+
+  function flushNow() {
+    // The polyfill exposes no global by default; this is a demo shim.
+    // In a real setup call: ConsolePatch.flush(config)
+    console.log('[demo] manual flush triggered');
+  }
+
+  function clearPane() {
+    pane.innerHTML = '';
+  }
+
+  // Poll the queue length for status display
+  setInterval(function() {
+    // Read sessionId from localStorage (polyfill key)
+    var sid = localStorage.getItem('__cpoly_sid') || '—';
+    sidEl.textContent = sid.slice(0, 8) + '…';
+  }, 1000);
+
+  // Intercept outgoing fetch to show what would be sent
+  var origFetch = window.fetch;
+  window.fetch = function(url, opts) {
+    if (typeof url === 'string' && url === '/api/console-logs' && opts && opts.body) {
+      try {
+        var payload = JSON.parse(opts.body);
+        (payload.logs || []).forEach(renderEntry);
+        qlenEl.textContent = '0';
+      } catch(e) {}
+      // Return a fake 200 so the polyfill's .then() branch runs
+      return Promise.resolve(new Response('{}', { status: 200 }));
+    }
+    return origFetch.apply(this, arguments);
+  };
+</script>
+</body>
+</html>
