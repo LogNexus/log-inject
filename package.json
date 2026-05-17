@@ -3,6 +3,15 @@
   "version": "0.0.0",
   "description": "Drop-in console interceptor — forwards all console.* calls to your backend while preserving native browser behaviour.",
   "main": "dist/log-inject.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LogNexus/log-inject.git"
+  },
+  "author": "Maifee Ul Asad <maifeeulasad@gmail.com>",
+  "bugs": {
+    "url": "https://github.com/LogNexus/log-inject/issues"
+  },
+  "homepage": "https://github.com/LogNexus/log-inject#readme",
   "scripts": {
     "build": "tsc --noEmit && npm run bundle && npm run bundle:min",
     "bundle": "esbuild src/index.ts --bundle --platform=browser --target=es2015 --outfile=dist/log-inject.js --sourcemap=external",
